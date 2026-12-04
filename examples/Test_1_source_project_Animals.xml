@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<ODM xmlns="http://www.cdisc.org/ns/odm/v1.3" xmlns:ds="http://www.w3.org/2000/09/xmldsig#" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:redcap="https://projectredcap.org" xsi:schemaLocation="http://www.cdisc.org/ns/odm/v1.3 schema/odm/ODM1-3-1.xsd" ODMVersion="1.3.1" FileOID="000-00-0000" FileType="Snapshot" Description="Animals" AsOfDateTime="2026-12-04T15:39:34" CreationDateTime="2026-12-04T15:39:34" SourceSystem="REDCap" SourceSystemVersion="17.5.0">
+<ODM xmlns="http://www.cdisc.org/ns/odm/v1.3" xmlns:ds="http://www.w3.org/2000/09/xmldsig#" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:redcap="https://projectredcap.org" xsi:schemaLocation="http://www.cdisc.org/ns/odm/v1.3 schema/odm/ODM1-3-1.xsd" ODMVersion="1.3.1" FileOID="000-00-0000" FileType="Snapshot" Description="Animals" AsOfDateTime="2026-12-04T16:02:54" CreationDateTime="2026-12-04T16:02:54" SourceSystem="REDCap" SourceSystemVersion="17.5.0">
 <Study OID="Project.Animals">
 <GlobalVariables>
 	<StudyName>Animals</StudyName>
@@ -83,7 +83,7 @@
 		<redcap:MultilanguageSettings settings="YToyNDp7czo3OiJ2ZXJzaW9uIjtzOjY6IjE3LjUuMCI7czo1OiJsYW5ncyI7YTowOnt9czo5OiJwcm9qZWN0SWQiO3M6MjoiNDAiO3M6MTU6ImRlc2lnbmF0ZWRGaWVsZCI7czowOiIiO3M6Njoic3RhdHVzIjtzOjM6ImRldiI7czo1OiJkZWJ1ZyI7YjowO3M6MTM6ImFkbWluLWVuYWJsZWQiO2I6MDtzOjE0OiJhZG1pbi1kaXNhYmxlZCI7YjowO3M6MTU6ImFsbG93LWZyb20tZmlsZSI7YjowO3M6MTg6ImFsbG93LWZyb20tc2NyYXRjaCI7YjowO3M6MjE6Im9wdGlvbmFsLXN1YnNjcmlwdGlvbiI7YjowO3M6MTg6ImFsbG93LXVpLW92ZXJyaWRlcyI7YjowO3M6NzoicmVmTGFuZyI7czowOiIiO3M6MTI6ImZhbGxiYWNrTGFuZyI7czowOiIiO3M6ODoiZGlzYWJsZWQiO2I6MDtzOjI1OiJoaWdobGlnaHRNaXNzaW5nRGF0YWVudHJ5IjtiOjA7czoyMjoiaGlnaGxpZ2h0TWlzc2luZ1N1cnZleSI7YjowO3M6MjE6ImF1dG9EZXRlY3RCcm93c2VyTGFuZyI7YjowO3M6MTQ6InNldE5vVHJhbnNsYXRlIjtiOjA7czoxMjoiYWxlcnRTb3VyY2VzIjthOjA6e31zOjEwOiJhc2lTb3VyY2VzIjthOjA6e31zOjE0OiJleGNsdWRlZEFsZXJ0cyI7YTowOnt9czoxNDoiZXhjbHVkZWRGaWVsZHMiO2E6MDp7fXM6MTY6ImV4Y2x1ZGVkU2V0dGluZ3MiO2E6MDp7fX0="/>
 	</redcap:MultilanguageSettingsGroup>
 </GlobalVariables>
-<MetaDataVersion OID="Metadata.Animals_2026-12-04_1539" Name="Animals" redcap:RecordIdField="record_id">
+<MetaDataVersion OID="Metadata.Animals_2026-12-04_1602" Name="Animals" redcap:RecordIdField="record_id">
 	<FormDef OID="Form.animals" Name="Animals" Repeating="No" redcap:FormName="animals">
 		<ItemGroupRef ItemGroupOID="animals.record_id" Mandatory="No"/>
 		<ItemGroupRef ItemGroupOID="animals.animals_complete" Mandatory="No"/>
@@ -105,6 +105,7 @@
 	</ItemGroupDef>
 	<ItemGroupDef OID="sightings.sighting_location" Name="Sightings" Repeating="No">
 		<ItemRef ItemOID="sighting_location" Mandatory="No" redcap:Variable="sighting_location"/>
+		<ItemRef ItemOID="sighting_behavior" Mandatory="No" redcap:Variable="sighting_behavior"/>
 		<ItemRef ItemOID="sighting_date" Mandatory="No" redcap:Variable="sighting_date"/>
 	</ItemGroupDef>
 	<ItemGroupDef OID="sightings.sightings_complete" Name="Form Status" Repeating="No">
@@ -141,6 +142,9 @@
 	<ItemDef OID="sighting_location" Name="sighting_location" DataType="text" Length="999" redcap:Variable="sighting_location" redcap:FieldType="text">
 		<Question><TranslatedText>Sighting location</TranslatedText></Question>
 	</ItemDef>
+	<ItemDef OID="sighting_behavior" Name="sighting_behavior" DataType="text" Length="999" redcap:Variable="sighting_behavior" redcap:FieldType="text">
+		<Question><TranslatedText>Behavior at sighting</TranslatedText></Question>
+	</ItemDef>
 	<ItemDef OID="sighting_date" Name="sighting_date" DataType="date" Length="999" redcap:Variable="sighting_date" redcap:FieldType="text" redcap:TextValidationType="date_ymd">
 		<Question><TranslatedText>Sighting date</TranslatedText></Question>
 	</ItemDef>
@@ -168,7 +172,7 @@
 	</CodeList>
 </MetaDataVersion>
 </Study>
-<ClinicalData StudyOID="Project.Animals" MetaDataVersionOID="Metadata.Animals_2026-12-04_1539">
+<ClinicalData StudyOID="Project.Animals" MetaDataVersionOID="Metadata.Animals_2026-12-04_1602">
 	<SubjectData SubjectKey="1" redcap:RecordIdField="record_id">
 			<FormData FormOID="Form.animals" FormRepeatKey="1">
 				<ItemGroupData ItemGroupOID="animals.record_id" ItemGroupRepeatKey="1">
@@ -186,6 +190,7 @@
 			<FormData FormOID="Form.sightings" FormRepeatKey="1">
 				<ItemGroupData ItemGroupOID="sightings.sighting_location" ItemGroupRepeatKey="1">
 					<ItemData ItemOID="sighting_location" Value="Cedar Key"/>
+					<ItemData ItemOID="sighting_behavior" Value="Crawling through eel grass"/>
 				</ItemGroupData>
 				<ItemGroupData ItemGroupOID="sightings.sightings_complete" ItemGroupRepeatKey="1">
 					<ItemData ItemOID="sightings_complete" Value="2"/>
@@ -194,6 +199,7 @@
 			<FormData FormOID="Form.sightings" FormRepeatKey="2">
 				<ItemGroupData ItemGroupOID="sightings.sighting_location" ItemGroupRepeatKey="1">
 					<ItemData ItemOID="sighting_location" Value="Atsena Otie Key"/>
+					<ItemData ItemOID="sighting_behavior" Value="Eating a scallop"/>
 					<ItemData ItemOID="sighting_date" Value="2026-05-02"/>
 				</ItemGroupData>
 				<ItemGroupData ItemGroupOID="sightings.sightings_complete" ItemGroupRepeatKey="1">
@@ -203,6 +209,7 @@
 			<FormData FormOID="Form.sightings" FormRepeatKey="3">
 				<ItemGroupData ItemGroupOID="sightings.sighting_location" ItemGroupRepeatKey="1">
 					<ItemData ItemOID="sighting_location" Value="Seahorse Key"/>
+					<ItemData ItemOID="sighting_behavior" Value="Eating a lightning whelk"/>
 					<ItemData ItemOID="sighting_date" Value="2026-07-19"/>
 				</ItemGroupData>
 				<ItemGroupData ItemGroupOID="sightings.sightings_complete" ItemGroupRepeatKey="1">
@@ -227,6 +234,7 @@
 			<FormData FormOID="Form.sightings" FormRepeatKey="1">
 				<ItemGroupData ItemGroupOID="sightings.sighting_location" ItemGroupRepeatKey="1">
 					<ItemData ItemOID="sighting_location" Value="Ocala National Forest"/>
+					<ItemData ItemOID="sighting_behavior" Value="nesting"/>
 					<ItemData ItemOID="sighting_date" Value="2026-02-08"/>
 				</ItemGroupData>
 				<ItemGroupData ItemGroupOID="sightings.sightings_complete" ItemGroupRepeatKey="1">
@@ -236,6 +244,7 @@
 			<FormData FormOID="Form.sightings" FormRepeatKey="2">
 				<ItemGroupData ItemGroupOID="sightings.sighting_location" ItemGroupRepeatKey="1">
 					<ItemData ItemOID="sighting_location" Value="Lake Wales Ridge"/>
+					<ItemData ItemOID="sighting_behavior" Value="feeding"/>
 					<ItemData ItemOID="sighting_date" Value="2026-06-21"/>
 				</ItemGroupData>
 				<ItemGroupData ItemGroupOID="sightings.sightings_complete" ItemGroupRepeatKey="1">
@@ -260,6 +269,7 @@
 			<FormData FormOID="Form.sightings" FormRepeatKey="1">
 				<ItemGroupData ItemGroupOID="sightings.sighting_location" ItemGroupRepeatKey="1">
 					<ItemData ItemOID="sighting_location" Value="Paynes Prairie"/>
+					<ItemData ItemOID="sighting_behavior" Value="Eating smilac"/>
 					<ItemData ItemOID="sighting_date" Value="2026-01-25"/>
 				</ItemGroupData>
 				<ItemGroupData ItemGroupOID="sightings.sightings_complete" ItemGroupRepeatKey="1">
@@ -269,6 +279,7 @@
 			<FormData FormOID="Form.sightings" FormRepeatKey="2">
 				<ItemGroupData ItemGroupOID="sightings.sighting_location" ItemGroupRepeatKey="1">
 					<ItemData ItemOID="sighting_location" Value="San Felasco Hammock"/>
+					<ItemData ItemOID="sighting_behavior" Value="eating grass"/>
 					<ItemData ItemOID="sighting_date" Value="2026-04-11"/>
 				</ItemGroupData>
 				<ItemGroupData ItemGroupOID="sightings.sightings_complete" ItemGroupRepeatKey="1">
@@ -278,6 +289,7 @@
 			<FormData FormOID="Form.sightings" FormRepeatKey="3">
 				<ItemGroupData ItemGroupOID="sightings.sighting_location" ItemGroupRepeatKey="1">
 					<ItemData ItemOID="sighting_location" Value="Morningside Nature Center"/>
+					<ItemData ItemOID="sighting_behavior" Value="burrowing"/>
 					<ItemData ItemOID="sighting_date" Value="2026-08-03"/>
 				</ItemGroupData>
 				<ItemGroupData ItemGroupOID="sightings.sightings_complete" ItemGroupRepeatKey="1">
@@ -377,6 +389,7 @@
 			<FormData FormOID="Form.sightings" FormRepeatKey="1">
 				<ItemGroupData ItemGroupOID="sightings.sighting_location" ItemGroupRepeatKey="1">
 					<ItemData ItemOID="sighting_location" Value="Couch"/>
+					<ItemData ItemOID="sighting_behavior" Value="The cat was sleeping"/>
 					<ItemData ItemOID="sighting_date" Value="2026-10-01"/>
 				</ItemGroupData>
 				<ItemGroupData ItemGroupOID="sightings.sightings_complete" ItemGroupRepeatKey="1">
@@ -386,6 +399,7 @@
 			<FormData FormOID="Form.sightings" FormRepeatKey="2">
 				<ItemGroupData ItemGroupOID="sightings.sighting_location" ItemGroupRepeatKey="1">
 					<ItemData ItemOID="sighting_location" Value="Bed"/>
+					<ItemData ItemOID="sighting_behavior" Value="The cat was grooming"/>
 					<ItemData ItemOID="sighting_date" Value="2026-11-04"/>
 				</ItemGroupData>
 				<ItemGroupData ItemGroupOID="sightings.sightings_complete" ItemGroupRepeatKey="1">
@@ -395,6 +409,7 @@
 			<FormData FormOID="Form.sightings" FormRepeatKey="3">
 				<ItemGroupData ItemGroupOID="sightings.sighting_location" ItemGroupRepeatKey="1">
 					<ItemData ItemOID="sighting_location" Value="kitchen table"/>
+					<ItemData ItemOID="sighting_behavior" Value="The cat was drinking from a water glass"/>
 					<ItemData ItemOID="sighting_date" Value="2026-12-04"/>
 				</ItemGroupData>
 				<ItemGroupData ItemGroupOID="sightings.sightings_complete" ItemGroupRepeatKey="1">

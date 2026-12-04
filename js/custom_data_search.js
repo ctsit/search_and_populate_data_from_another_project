@@ -212,8 +212,12 @@ function parsePayload(value) {
     };
 }
 
-function escapeHtml(text) {
-    return $('<div>').text(text).html();
+/**
+ * Turn HTML-escaped text from ajaxpage.php back into plain text. A detached
+ * <textarea> parses its content as text only, so no markup or script runs.
+ */
+function decodeHtml(text) {
+    return $('<textarea>').html(text).text();
 }
 
 /**
@@ -282,7 +286,7 @@ function expandSearchResults(core_results, instances_by_record) {
 
         choices.forEach(function (inst) {
             addRow(
-                result.label + ' &mdash; <span class="sapdap-instance">' + escapeHtml(inst.label) + '</span>',
+                result.label + ' &mdash; <span class="sapdap-instance">' + inst.label + '</span>', // already HTML-escaped by ajaxpage.php
                 {
                     instance: inst.instance,
                     form: inst.form,
@@ -322,7 +326,11 @@ function pasteValues(values) {
         // A blank source value must blank the target, so normalize null/undefined
         // to '' (otherwise it would be written as the literal text "null").
         if (value === null || value === undefined) value = '';
-        let $target_field = $(`input[name='${key}']`);
+        // Values arrive HTML-escaped (for safe display in the confirmation
+        // dialog); paste the plain text.
+        if (typeof value === 'string') value = decodeHtml(value);
+        // text inputs, plus Notes fields, which REDCap renders as <textarea> (#49)
+        let $target_field = $(`input[name='${key}'], textarea[name='${key}']`);
         if ($target_field.length == 0) {
             // not found by name attr, field may be present as a dropdown
             selectFromDropdown(key, value);

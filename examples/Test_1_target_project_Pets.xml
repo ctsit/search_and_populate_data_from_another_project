@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<ODM xmlns="http://www.cdisc.org/ns/odm/v1.3" xmlns:ds="http://www.w3.org/2000/09/xmldsig#" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:redcap="https://projectredcap.org" xsi:schemaLocation="http://www.cdisc.org/ns/odm/v1.3 schema/odm/ODM1-3-1.xsd" ODMVersion="1.3.1" FileOID="000-00-0000" FileType="Snapshot" Description="Pets" AsOfDateTime="2026-12-04T15:27:40" CreationDateTime="2026-12-04T15:27:40" SourceSystem="REDCap" SourceSystemVersion="17.5.0">
+<ODM xmlns="http://www.cdisc.org/ns/odm/v1.3" xmlns:ds="http://www.w3.org/2000/09/xmldsig#" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:redcap="https://projectredcap.org" xsi:schemaLocation="http://www.cdisc.org/ns/odm/v1.3 schema/odm/ODM1-3-1.xsd" ODMVersion="1.3.1" FileOID="000-00-0000" FileType="Snapshot" Description="Pets" AsOfDateTime="2026-12-04T16:03:09" CreationDateTime="2026-12-04T16:03:09" SourceSystem="REDCap" SourceSystemVersion="17.5.0">
 <Study OID="Project.Pets">
 <GlobalVariables>
 	<StudyName>Pets</StudyName>
@@ -72,7 +72,7 @@
 		<redcap:MultilanguageSettings settings="YToyNDp7czo3OiJ2ZXJzaW9uIjtzOjY6IjE3LjUuMCI7czo1OiJsYW5ncyI7YTowOnt9czo5OiJwcm9qZWN0SWQiO3M6MjoiNDEiO3M6MTU6ImRlc2lnbmF0ZWRGaWVsZCI7czowOiIiO3M6Njoic3RhdHVzIjtzOjM6ImRldiI7czo1OiJkZWJ1ZyI7YjowO3M6MTM6ImFkbWluLWVuYWJsZWQiO2I6MDtzOjE0OiJhZG1pbi1kaXNhYmxlZCI7YjowO3M6MTU6ImFsbG93LWZyb20tZmlsZSI7YjowO3M6MTg6ImFsbG93LWZyb20tc2NyYXRjaCI7YjowO3M6MjE6Im9wdGlvbmFsLXN1YnNjcmlwdGlvbiI7YjowO3M6MTg6ImFsbG93LXVpLW92ZXJyaWRlcyI7YjowO3M6NzoicmVmTGFuZyI7czowOiIiO3M6MTI6ImZhbGxiYWNrTGFuZyI7czowOiIiO3M6ODoiZGlzYWJsZWQiO2I6MDtzOjI1OiJoaWdobGlnaHRNaXNzaW5nRGF0YWVudHJ5IjtiOjA7czoyMjoiaGlnaGxpZ2h0TWlzc2luZ1N1cnZleSI7YjowO3M6MjE6ImF1dG9EZXRlY3RCcm93c2VyTGFuZyI7YjowO3M6MTQ6InNldE5vVHJhbnNsYXRlIjtiOjA7czoxMjoiYWxlcnRTb3VyY2VzIjthOjA6e31zOjEwOiJhc2lTb3VyY2VzIjthOjA6e31zOjE0OiJleGNsdWRlZEFsZXJ0cyI7YTowOnt9czoxNDoiZXhjbHVkZWRGaWVsZHMiO2E6MDp7fXM6MTY6ImV4Y2x1ZGVkU2V0dGluZ3MiO2E6MDp7fX0="/>
 	</redcap:MultilanguageSettingsGroup>
 </GlobalVariables>
-<MetaDataVersion OID="Metadata.Pets_2026-12-04_1527" Name="Pets" redcap:RecordIdField="record_id">
+<MetaDataVersion OID="Metadata.Pets_2026-12-04_1603" Name="Pets" redcap:RecordIdField="record_id">
 	<FormDef OID="Form.pets" Name="Pets" Repeating="No" redcap:FormName="pets">
 		<ItemGroupRef ItemGroupOID="pets.record_id" Mandatory="No"/>
 		<ItemGroupRef ItemGroupOID="pets.pets_complete" Mandatory="No"/>
@@ -95,6 +95,7 @@
 	<ItemGroupDef OID="last_sighting.sighting_common_name" Name="Last Sighting" Repeating="No">
 		<ItemRef ItemOID="sighting_common_name" Mandatory="No" redcap:Variable="sighting_common_name"/>
 		<ItemRef ItemOID="sighting_location" Mandatory="No" redcap:Variable="sighting_location"/>
+		<ItemRef ItemOID="sighting_behavior" Mandatory="No" redcap:Variable="sighting_behavior"/>
 		<ItemRef ItemOID="sighting_date" Mandatory="No" redcap:Variable="sighting_date"/>
 	</ItemGroupDef>
 	<ItemGroupDef OID="last_sighting.last_sighting_complete" Name="Form Status" Repeating="No">
@@ -129,6 +130,9 @@
 	<ItemDef OID="sighting_location" Name="sighting_location" DataType="text" Length="999" redcap:Variable="sighting_location" redcap:FieldType="text">
 		<Question><TranslatedText>Sighting location</TranslatedText></Question>
 	</ItemDef>
+	<ItemDef OID="sighting_behavior" Name="sighting_behavior" DataType="text" Length="999" redcap:Variable="sighting_behavior" redcap:FieldType="textarea">
+		<Question><TranslatedText>Behavior during sighting</TranslatedText></Question>
+	</ItemDef>
 	<ItemDef OID="sighting_date" Name="sighting_date" DataType="date" Length="999" redcap:Variable="sighting_date" redcap:FieldType="text" redcap:TextValidationType="date_mdy">
 		<Question><TranslatedText>Sighting date</TranslatedText></Question>
 	</ItemDef>
@@ -152,7 +156,7 @@
 	</CodeList>
 </MetaDataVersion>
 </Study>
-<ClinicalData StudyOID="Project.Pets" MetaDataVersionOID="Metadata.Pets_2026-12-04_1527">
+<ClinicalData StudyOID="Project.Pets" MetaDataVersionOID="Metadata.Pets_2026-12-04_1603">
 	<SubjectData SubjectKey="1" redcap:RecordIdField="record_id">
 			<FormData FormOID="Form.pets" FormRepeatKey="1">
 				<ItemGroupData ItemGroupOID="pets.record_id" ItemGroupRepeatKey="1">
@@ -244,6 +248,29 @@
 				</ItemGroupData>
 				<ItemGroupData ItemGroupOID="pets.pets_complete" ItemGroupRepeatKey="1">
 					<ItemData ItemOID="pets_complete" Value="2"/>
+				</ItemGroupData>
+			</FormData>
+	</SubjectData>
+	<SubjectData SubjectKey="7" redcap:RecordIdField="record_id">
+			<FormData FormOID="Form.pets" FormRepeatKey="1">
+				<ItemGroupData ItemGroupOID="pets.record_id" ItemGroupRepeatKey="1">
+					<ItemData ItemOID="record_id" Value="7"/>
+					<ItemData ItemOID="name" Value="Annie"/>
+					<ItemData ItemOID="species" Value="Anolis carolinensis"/>
+					<ItemData ItemOID="common_name" Value="Green anole"/>
+					<ItemData ItemOID="has_fur" Value="0"/>
+					<ItemData ItemOID="birthday" Value="2026-12-04"/>
+				</ItemGroupData>
+				<ItemGroupData ItemGroupOID="pets.pets_complete" ItemGroupRepeatKey="1">
+					<ItemData ItemOID="pets_complete" Value="2"/>
+				</ItemGroupData>
+			</FormData>
+			<FormData FormOID="Form.last_sighting" FormRepeatKey="1">
+				<ItemGroupData ItemGroupOID="last_sighting.sighting_common_name" ItemGroupRepeatKey="1">
+					<ItemData ItemOID="sighting_common_name" Value="Green anole"/>
+				</ItemGroupData>
+				<ItemGroupData ItemGroupOID="last_sighting.last_sighting_complete" ItemGroupRepeatKey="1">
+					<ItemData ItemOID="last_sighting_complete" Value="2"/>
 				</ItemGroupData>
 			</FormData>
 	</SubjectData>
