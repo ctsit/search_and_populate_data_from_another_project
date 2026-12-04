@@ -32,6 +32,24 @@ Access **Manage External Modules** section of your project, click on _Search and
     - **Show in this form**: The instrument the following mapping will be applied to.
     - **JSON mapping source:target**: JSON which maps `source_field_names` from the source project to `target_field_names` in your current project.
 
+## Repeating instruments in the source project
+Mapped source fields may live on repeating instruments in the source project. When the mapping for a form includes fields from a repeating instrument, the search results list **one entry per instance** of that instrument, so you choose exactly which instance to copy from:
+
+- If your search matches a value stored *on* one of those instances (e.g. a sighting's location), only that instance is listed.
+- If your search matches a value elsewhere in the record (e.g. a name on a non-repeating form), every instance of the record's repeating instrument is listed, one per line.
+- A record with no instances of the repeating instrument is listed once, as usual.
+
+Each instance is labeled with the instrument name, the instance number, and the source project's **custom repeating instrument label** (set in the source project under **Project Setup > Repeating instruments and events**). Set a custom label that pipes in the fields that tell the instances apart, such as `[sighting_date] [sighting_location]`; without one, the entries show only the instrument name and instance number. Only simple `[field_name]` references are filled in; smart variables and other piping features are not.
+
+Once you pick an entry, each mapped value is read from exactly one place:
+
+- **Fields on the selected repeating instrument** come from the instance you picked.
+- **All other fields** come from the record's non-repeating data.
+
+A field that is blank there is copied as blank, and it clears the target field. Values are never borrowed from another instance or event, so a copy never mixes data from different instances. Fields on a repeating instrument other than the one you picked, or on any repeating instrument when the record has no instances to pick, are copied as blank.
+
+Only repeating *instruments* are listed this way; instances of entire repeating *events* are not.
+
 ## Internationalization
 This module ships an `English.ini` master language file (`lang/English.ini`) covering all of its own user-facing text — the search box's label/helper text and everything in the confirmation dialog. To add a translation, follow REDCap's [External Module i18n guide](https://github.com/vanderbilt-redcap/external-module-framework-docs/blob/main/i18n-guide.md): drop a `TranslatedLanguage.ini` file into `lang/` containing translations for some or all of the keys in `English.ini`; any key it doesn't include falls back to the English default. The translated file then becomes selectable as a system/project language setting for this module.
 
@@ -46,7 +64,7 @@ This module fails quietly if there is a configuration or data error. A bad field
   The instrument isn't listed as an **Enabled Forms > Show in this form** entry for this module (or the module isn't enabled for this project at all). This most often happens after a form is renamed: the module's configuration still has the form's *old* unique name saved, which no longer matches the form's current unique name. Reopen **Manage External Modules > configure** and re-select the form.
 
 - **All the target fields are listed in the confirmation dialog, but one shows no data.**
-  The mapping entry itself is fine — the module found the source field and knows where to put it — but the matched source record genuinely has no value in that field, in any event or repeating instance. Check the record in the source project directly to confirm.
+  The mapping entry itself is fine — the module found the source field and knows where to put it — but the matched source record genuinely has no value in that field: either in the repeating instance you selected (for fields on a repeating instrument) or in the record's non-repeating data (see [Repeating instruments in the source project](#repeating-instruments-in-the-source-project)). Check the record in the source project directly to confirm.
 
 - **All the target fields are listed and show data in the confirmation dialog, but one of them is still blank after pressing Copy.**
   The value made it back from the source project, but pasting it into the target field failed. Likely causes: the *target* field name in the mapping has a typo, or refers to a field that was renamed or removed from the form; the field is a type the paste logic can't fill this way (e.g. a Notes field); or, for a radio/dropdown field, the source and target projects use different coded values for what looks like the same option.
@@ -57,9 +75,10 @@ This module fails quietly if there is a configuration or data error. A bad field
 ## Testing with the example projects
 The `examples` directory contains a pair of small REDCap projects you can import to try out the module without needing real data:
 
-- `examples/Test_1_source_project_Animals.xml` &mdash; **Animals**, the _source_ project. Each record is a species with `species` and `common_name` text fields.
-- `examples/Test_1_target_project_Pets.xml` &mdash; **Pets**, the _target_ project. Each record is a pet with `name` and `birthday` fields, plus `species` and `common_name` fields to be populated from Animals.
+- `examples/Test_1_source_project_Animals.xml` &mdash; **Animals**, the _source_ project. Each record is a species with `species` and `common_name` text fields. It also has a repeating **Sightings** instrument (`sighting_location`, `sighting_date`); the Horse conch, Florida scrub jay, and Gopher Tortoise records each have two or three sightings.
+- `examples/Test_1_target_project_Pets.xml` &mdash; **Pets**, the _target_ project. Each record is a pet with `name` and `birthday` fields, plus `species` and `common_name` fields to be populated from Animals. A second, non-repeating **Last Sighting** instrument has `sighting_location` and `sighting_date` fields to be populated from one of the Animals sightings.
 - `examples/field_mapping_for_test_1_pets.json` &mdash; the field mapping to paste into the module's configuration, mapping the source project's `species` and `common_name` fields to the target project's fields of the same names.
+- `examples/field_mapping_for_test_1_last_sighting.json` &mdash; the field mapping for the **Last Sighting** form, mapping the source project's repeating `sighting_location` and `sighting_date` fields to the target fields of the same names.
 
 To try it out:
 
@@ -84,3 +103,16 @@ Here's what steps 4-6 look like in practice:
 ![The Confirm Data Copy dialog listing the species and common_name values that will be copied in](examples/confirm.png)
 
 ![The Pets record after confirming the copy, with species and common_name populated from the matched Animals record](examples/copied_data.png)
+
+### Testing with a repeating instrument
+The **Sightings** instrument in Animals is repeating (with the custom label `[sighting_date] [sighting_location]`), so you can use it to check that the search lists each sighting separately and copies from the one you pick.
+
+1. In **Pets > Manage External Modules**, open the module's configuration and add a second **Enabled Forms** entry:
+    - **Show in this form**: `last_sighting`
+    - **JSON mapping source:target**: the contents of `examples/field_mapping_for_test_1_last_sighting.json`
+2. Save, then open a record's **Last Sighting** form in the Pets project.
+3. Type `Horse conch` into the search box. The results should list three entries for the Horse conch record, one per sighting: `Sightings #1: 2026-03-14 Cedar Key`, `Sightings #2: 2026-05-02 Atsena Otie Key`, and `Sightings #3: 2026-07-19 Seahorse Key`.
+4. Select the second one. The confirmation dialog should show `sighting_location` = `Atsena Otie Key` and `sighting_date` = `05-02-2026`. The date is converted from the source field's Y-M-D format to the target field's M-D-Y format.
+5. Confirm the copy. Both fields on the Last Sighting form should be populated.
+6. Now type `Cedar Key`. Because that value is stored on a sighting, only that one sighting (`Sightings #1`) is listed. Selecting it should copy `Cedar Key` and `03-14-2026`.
+7. Type `Cat`. That record has no sightings, so it's listed once, and the confirmation dialog shows empty values.

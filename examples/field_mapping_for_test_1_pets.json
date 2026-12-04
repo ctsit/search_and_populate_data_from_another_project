@@ -1,4 +1,5 @@
 {
   "species": "species",
-  "common_name": "common_name"
+  "common_name": "common_name",
+  "has_fur": "has_fur"
 }
