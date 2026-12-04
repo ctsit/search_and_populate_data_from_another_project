@@ -322,7 +322,8 @@ function pasteValues(values) {
         // A blank source value must blank the target, so normalize null/undefined
         // to '' (otherwise it would be written as the literal text "null").
         if (value === null || value === undefined) value = '';
-        let $target_field = $(`input[name='${key}']`);
+        // text inputs, plus Notes fields, which REDCap renders as <textarea> (#49)
+        let $target_field = $(`input[name='${key}'], textarea[name='${key}']`);
         if ($target_field.length == 0) {
             // not found by name attr, field may be present as a dropdown
             selectFromDropdown(key, value);

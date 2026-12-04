@@ -23,7 +23,7 @@ Other key server methods:
 
 **Client side (`js/custom_data_search.js`)**:
 - Overrides REDCap core's `enableDataSearchAutocomplete()` so that selecting a search result doesn't navigate away — it instead calls `ajaxGet()`, which posts to `ajaxpage.php` and opens the confirmation modal (`data_confirm_modal.html`) via `showDataConfirmModal()`.
-- On confirm, `pasteValues()` writes each mapped value into the current form: text inputs by `name`, radios via `.hiddenradio` sibling `[class*="choice"]` elements, checkboxes via `handleCheckboxGroup()` (REDCap names checkbox inputs `__chkn__<field>`, 1-indexed by position), and dropdowns/autocomplete fields via `selectFromDropdown()` (handles both coded values and displayed-label values, including the `rc-autocomplete` widget class).
+- On confirm, `pasteValues()` writes each mapped value into the current form: text inputs and Notes textareas by `name`, radios via `.hiddenradio` sibling `[class*="choice"]` elements, checkboxes via `handleCheckboxGroup()` (REDCap names checkbox inputs `__chkn__<field>`, 1-indexed by position), and dropdowns/autocomplete fields via `selectFromDropdown()` (handles both coded values and displayed-label values, including the `rc-autocomplete` widget class).
 
 **`js/config_menu.js`** only runs on the module's own configuration modal in the External Modules manager. It adds "Source codebook" / "Target codebook" quick links (tracking the currently-hovered project in the source-project `select2` dropdown, since the native `change` event fires before the DOM reflects the new selection) and wires JSON validation into the config Save button.
 

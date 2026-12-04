@@ -3,6 +3,7 @@
 - Clear target fields when the source value is blank (@pbchase, #46)
 - Fix crash when mapped fields live only on a repeating instrument (@pbchase, #46)
 - Add repeating-instrument examples and documentation (@pbchase, #46)
+- Populate Notes (textarea) target fields (@pbchase, #49)
 
 # search_and_populate_data_from_another_project 0.9.0 (released 2026-08-25)
 - Add i18n support and customizable search query label/subtext (@pbchase, #45)
