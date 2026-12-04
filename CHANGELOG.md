@@ -6,7 +6,7 @@
 - Populate Notes (textarea) target fields (@pbchase, #49)
 - Update README consortium URL, grammar, and example walkthroughs (@pbchase, #50)
 - Escape source-project data returned to the browser to prevent cross-site scripting (@pbchase, #51)
-- Add option to place the Data Search box above or below a chosen field (@pbchase, #21)
+- Add option to place the Data Search box above or below a chosen field (@pbchase, #21, #52)
 
 # search_and_populate_data_from_another_project 0.9.0 (released 2026-08-25)
 - Add i18n support and customizable search query label/subtext (@pbchase, #45)
