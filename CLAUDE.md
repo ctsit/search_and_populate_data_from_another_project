@@ -32,7 +32,7 @@ Other key server methods:
 Per-project settings, editable from **Manage External Modules**:
 - `target_pid` — the source project to search.
 - `limit_fields` — when checked, restricts the search field dropdown to only the fields present in the mapping (looked up via `MetaData::getDataDictionary`, an intentional workaround noted in code since direct field-list queries didn't work with the framework's `query()` helper).
-- `enabled_forms` (repeatable): pairs of `show_on_form` (target instrument name) + `mapping` (JSON `{source_field: target_field}`), index-aligned per `fetchMappings()`.
+- `enabled_forms` (repeatable): `show_on_form` (target instrument name) + `mapping` (JSON `{source_field: target_field}`) + optional `search_position_field` / `search_position` (`above`|`below`, default above), all index-aligned arrays read via `fetchFormSetting()`. When a position field is set, `positionSearchBox()` (JS) moves the `#sapdap-search-container` wrapper into a new row next to that field's `tr[sq_id]` and sets the box's inputs' `form` attribute to a nonexistent form so they aren't posted with the record.
 
 `examples/*.json` holds real-world sample mappings for reference when writing documentation or test mappings.
 
