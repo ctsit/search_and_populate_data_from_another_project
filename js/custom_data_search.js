@@ -33,6 +33,9 @@ $(document).ready(function () {
         $searchSubtextDiv.text(SAPDAP.search_query_subtext);
     }
 
+    // Move the search box next to a configured field, if any (#21).
+    positionSearchBox();
+
     // setting up the dialog for the search confirmation before copying
     $("#dialog-data-stp").dialog({
         autoOpen: false,
@@ -210,6 +213,41 @@ function parsePayload(value) {
         arm: data_arr.length > 4 ? data_arr[3] : undefined,
         record: data_arr[data_arr.length - 1]
     };
+}
+
+/**
+ * Move the Data Search box from the top of the page to just above or below a
+ * configured field's row on the form. If the field isn't on the page, the box
+ * stays at the top. The box is not tied to the field's branching logic.
+ */
+function positionSearchBox() {
+    const field = SAPDAP.search_position_field;
+    if (!field) return;
+
+    const $container = $('#sapdap-search-container');
+    const $fieldRow = $('#questiontable tr').filter(function () {
+        return $(this).attr('sq_id') === field;
+    }).first();
+    if (!$container.length || !$fieldRow.length) {
+        console.warn('Search and Populate Data From Another Project: field "' + field +
+            '" was not found on this form, so the search box stays at the top.');
+        return;
+    }
+
+    const $searchRow = $('<tr class="sapdap-search-row"><td colspan="3"></td></tr>');
+    $searchRow.children('td').append($container);
+    if (SAPDAP.search_position === 'below') {
+        $fieldRow.after($searchRow);
+    } else {
+        $fieldRow.before($searchRow);
+    }
+
+    // Core's search box has a 40px top margin meant for the top of the page.
+    $container.children().first().css('margin', '10px 0');
+
+    // The box is now inside REDCap's <form id="form">. Point its inputs at a
+    // nonexistent form so they aren't posted (or submitted) with the record.
+    $container.find(':input').attr('form', 'sapdap-search-detached');
 }
 
 /**

@@ -79,6 +79,12 @@ class SAPDAP extends AbstractExternalModule
         $search_query_label = $this->getProjectSetting('search_query_label_override') ?: $this->tt('search_query_label');
         $search_query_subtext = $this->getProjectSetting('search_query_subtext_override') ?: $this->tt('search_query_subtext');
 
+        // Optional placement of the search box next to a field on this form.
+        // positionSearchBox() (JS) leaves the box at the top, with a console
+        // warning, if the field isn't on the page.
+        $search_position_field = $this->fetchFormSetting($instrument, 'search_position_field') ?: null;
+        $search_position = $this->fetchFormSetting($instrument, 'search_position') === 'below' ? 'below' : 'above';
+
         $this->setJsSettings([
             'target_pid' => $target_pid,
             'ajaxpage' => $this->getUrl('ajaxpage.php'),
@@ -88,12 +94,17 @@ class SAPDAP extends AbstractExternalModule
             'focus_search_on_load' => $this->getProjectSetting('focus_search_on_load'),
             'search_query_label' => $search_query_label,
             'search_query_subtext' => $search_query_subtext,
+            'search_position_field' => $search_position_field,
+            'search_position' => $search_position,
             'checkbox_status_template' => $this->tt('checkbox_status_template'),
             'checkbox_status_checked' => $this->tt('checkbox_status_checked'),
             'checkbox_status_unchecked' => $this->tt('checkbox_status_unchecked'),
         ]);
         $this->includeJs('js/custom_data_search.js');
+        // Wrap core's search box so positionSearchBox() can move it as a unit.
+        echo '<div id="sapdap-search-container">';
         DataEntry::renderSearchUtility();
+        echo '</div>';
 
         include 'data_confirm_modal.html';
         echo '</br>';
@@ -326,15 +337,25 @@ class SAPDAP extends AbstractExternalModule
 
     function fetchMappings($instrument)
     {
-        $target_forms = $this->getProjectSetting('show_on_form');
-        $instrument_index = array_search($instrument, $target_forms);
-        if ($instrument_index === false) {
-            return [];
-        }
-        $mapping_json = $this->getProjectSetting('mapping')[$instrument_index] ?? null;
+        $mapping_json = $this->fetchFormSetting($instrument, 'mapping');
         if ($mapping_json === null) {
             return [];
         }
         return json_decode($mapping_json, true) ?? [];
+    }
+
+    /**
+     * Return one sub-setting of the "Enabled Forms" entry for $instrument.
+     * The sub-settings are stored as index-aligned arrays, so find the
+     * instrument's position in show_on_form and read $key at that index.
+     */
+    function fetchFormSetting($instrument, $key)
+    {
+        $target_forms = (array) $this->getProjectSetting('show_on_form');
+        $instrument_index = array_search($instrument, $target_forms);
+        if ($instrument_index === false) {
+            return null;
+        }
+        return $this->getProjectSetting($key)[$instrument_index] ?? null;
     }
 }

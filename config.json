@@ -63,6 +63,21 @@
                     "name": "JSON mapping source:target",
                     "type": "json",
                     "autocomplete": true
+                },
+                {
+                    "key": "search_position_field",
+                    "name": "Place the search box next to this field</br>(leave blank to keep it at the top of the form)",
+                    "type": "field-list",
+                    "autocomplete": true
+                },
+                {
+                    "key": "search_position",
+                    "name": "Position relative to that field</br>(defaults to above)",
+                    "type": "radio",
+                    "choices": [
+                        { "value": "above", "name": "Above the field" },
+                        { "value": "below", "name": "Below the field" }
+                    ]
                 }
             ]
         }

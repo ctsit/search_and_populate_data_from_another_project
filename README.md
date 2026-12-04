@@ -31,6 +31,8 @@ Access the **Manage External Modules** section of your project, click on _Search
 - **Enabled forms**
     - **Show in this form**: The instrument the following mapping will be applied to.
     - **JSON mapping source:target**: JSON which maps `source_field_names` from the source project to `target_field_names` in your current project.
+    - **Place the search box next to this field**: Optionally, a field on this form next to which the Data Search box should appear, instead of at the top of the form. The field must be on the form chosen in **Show in this form**; otherwise the box stays at the top. The box stays visible even if the chosen field is hidden by branching logic or `@HIDDEN`.
+    - **Position relative to that field**: Whether the box appears **above** or **below** the chosen field. Defaults to above.
 
 ## Repeating instruments in the source project
 Mapped source fields may live on repeating instruments in the source project. When the mapping for a form includes fields from a repeating instrument, the search results list **one entry per instance** of that instrument, so you choose exactly which instance to copy from:
