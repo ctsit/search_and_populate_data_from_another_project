@@ -1,0 +1,6 @@
+{
+  "common_name": "sighting_common_name",
+  "sighting_location": "sighting_location",
+  "sighting_behavior": "sighting_behavior",
+  "sighting_date": "sighting_date"
+}

@@ -79,6 +79,12 @@ class SAPDAP extends AbstractExternalModule
         $search_query_label = $this->getProjectSetting('search_query_label_override') ?: $this->tt('search_query_label');
         $search_query_subtext = $this->getProjectSetting('search_query_subtext_override') ?: $this->tt('search_query_subtext');
 
+        // Optional placement of the search box next to a field on this form.
+        // positionSearchBox() (JS) leaves the box at the top, with a console
+        // warning, if the field isn't on the page.
+        $search_position_field = $this->fetchFormSetting($instrument, 'search_position_field') ?: null;
+        $search_position = $this->fetchFormSetting($instrument, 'search_position') === 'below' ? 'below' : 'above';
+
         $this->setJsSettings([
             'target_pid' => $target_pid,
             'ajaxpage' => $this->getUrl('ajaxpage.php'),
@@ -88,18 +94,23 @@ class SAPDAP extends AbstractExternalModule
             'focus_search_on_load' => $this->getProjectSetting('focus_search_on_load'),
             'search_query_label' => $search_query_label,
             'search_query_subtext' => $search_query_subtext,
+            'search_position_field' => $search_position_field,
+            'search_position' => $search_position,
             'checkbox_status_template' => $this->tt('checkbox_status_template'),
             'checkbox_status_checked' => $this->tt('checkbox_status_checked'),
             'checkbox_status_unchecked' => $this->tt('checkbox_status_unchecked'),
         ]);
         $this->includeJs('js/custom_data_search.js');
+        // Wrap core's search box so positionSearchBox() can move it as a unit.
+        echo '<div id="sapdap-search-container">';
         DataEntry::renderSearchUtility();
+        echo '</div>';
 
         include 'data_confirm_modal.html';
         echo '</br>';
     }
 
-    function getPersonInfo($record_id, $instrument)
+    function getPersonInfo($record_id, $instrument, $source_event_id = null, $source_form = null, $source_instance = null)
     {
 
         if (!$record_id | !$instrument) return false;
@@ -118,50 +129,154 @@ class SAPDAP extends AbstractExternalModule
 
         $redcap_data = \REDCap::getData($get_data);
 
-        /*
-         * this code left here and commented out incase I need it
-        foreach($redcap_data as $record_id => $events) {
-            foreach($events as $event_id => $fields) {
-                if ($fields = array_filter($fields)) { // make sure there's anything at all before continuing
-                    // do something if needed
-                }
-            }
-        }
-        */
-
-        // eliminate event-level of array and promote fields
-
         if (!isset($redcap_data[$record_id])) {
             return [];
         }
-        $all_person_data = array_merge_recursive($redcap_data[$record_id]);
+        $record_data = $redcap_data[$record_id];
 
-        $source_person_data = $all_person_data[0]; // only data from non-repeat events
+        // Non-repeating data is keyed by event id. Use the event the search
+        // matched; without one, use the record's first event. A record whose
+        // mapped fields all live on a repeating instrument may have no
+        // non-repeating slice at all.
+        $non_repeating_event_id = $source_event_id;
+        if ($non_repeating_event_id === null || !isset($record_data[$non_repeating_event_id])) {
+            $non_repeating_event_id = null;
+            foreach (array_keys($record_data) as $key) {
+                if ($key !== 'repeat_instances') {
+                    $non_repeating_event_id = $key;
+                    break;
+                }
+            }
+        }
+        $non_repeating_data = $non_repeating_event_id !== null ? ($record_data[$non_repeating_event_id] ?? []) : [];
 
-        $target_person_data = $source_person_data; //initially they are the same
-        // replace source field names with mapped target field names
-        array_walk_recursive(
-            $source_person_data,
-            function ($value, $source_key) use ($mapping, &$source_person_data, $all_person_data, &$target_person_data) {
+        // The repeating instance the user selected, if any. A match on a
+        // non-repeating form also carries a form and instance (always 1), so
+        // only treat it as a selected instance if that form actually repeats.
+        $source_proj = new \Project($target_project_id);
+        $selected_instance_data = [];
+        $has_selected_instance = $source_event_id !== null && $source_form !== null && $source_instance !== null
+            && $source_proj->isRepeatingForm($source_event_id, $source_form);
+        if ($has_selected_instance) {
+            $selected_instance_data = $record_data['repeat_instances'][$source_event_id][$source_form][$source_instance] ?? [];
+        }
 
-                $target_key = array_key_exists($source_key, $mapping) ? $mapping[$source_key] : false;
-                if ($target_key !== false) {
-                    if (!$value) {
-                        // dig into repeat_instances and pull out non-null values
-                        $value = $this->digNestedData($all_person_data, $source_key);
-                    }
-                    $value = $this->convertDateFormat($target_key, $value);
-                    $target_person_data[$target_key] = $value;
+        // Each mapped field is read from exactly one place, chosen by its
+        // instrument: fields on the selected repeating instrument come from the
+        // selected instance; all other fields come from the non-repeating data.
+        // A blank value stays blank -- it is never filled in from another
+        // instance or event, which would mix data from different instances.
+        $target_person_data = [];
+        foreach ($mapping as $source_key => $target_key) {
+            $source_field_form = $source_proj->metadata[$source_key]['form_name'] ?? null;
+            if ($has_selected_instance && $source_field_form === $source_form) {
+                $value = $selected_instance_data[$source_key] ?? '';
+            } else {
+                $value = $non_repeating_data[$source_key] ?? '';
+            }
+            $target_person_data[$target_key] = $this->convertDateFormat($target_key, $value);
+        }
 
-                    // to prevent removing keys that need to remain.
-                    if (!in_array($source_key, $mapping)) {
-                        unset($target_person_data[$source_key]);
+        return $target_person_data;
+    }
+
+    /**
+     * For each given source record, list the instances of every repeating
+     * instrument that holds at least one mapped source field, so that the
+     * search autocomplete can offer one result per instance rather than one
+     * per record.
+     *
+     * Returns [record_id => [['event_id', 'form', 'instance', 'label'], ...]].
+     * Records without instances of a mapped repeating instrument are omitted.
+     * Repeating *events* (whole event repeats) are not expanded.
+     */
+    function getRepeatingInstances($record_ids, $instrument)
+    {
+        $record_ids = array_slice(array_values(array_unique(array_map('strval', (array) $record_ids))), 0, 50);
+        if (empty($record_ids) || !$instrument) return [];
+
+        $source_pid = $this->getProjectSetting('target_pid');
+        $mapping = $this->fetchMappings($instrument);
+        if (!$source_pid || empty($mapping)) return [];
+
+        $Proj = new \Project($source_pid);
+
+        // Repeating forms (per event) that contain at least one mapped field,
+        // along with each one's custom repeating-instrument label.
+        $mapped_forms = [];
+        foreach (array_keys($mapping) as $source_field) {
+            $form = $Proj->metadata[$source_field]['form_name'] ?? null;
+            if ($form !== null) $mapped_forms[$form] = true;
+        }
+        $repeating = []; // [event_id][form] => custom label
+        foreach ($Proj->getRepeatingFormsEvents() as $event_id => $forms) {
+            if (!is_array($forms)) continue; // whole repeating event; not supported
+            foreach ($forms as $form => $custom_label) {
+                if (isset($mapped_forms[$form])) {
+                    $repeating[$event_id][$form] = (string) $custom_label;
+                }
+            }
+        }
+        if (empty($repeating)) return [];
+
+        // Fetch the mapped fields plus any fields piped into the custom labels.
+        $fields = array_keys($mapping);
+        foreach ($repeating as $forms) {
+            foreach ($forms as $custom_label) {
+                preg_match_all('/\[([a-z][a-z0-9_]*)\]/', $custom_label, $matches);
+                foreach ($matches[1] as $label_field) {
+                    if (isset($Proj->metadata[$label_field])) $fields[] = $label_field;
+                }
+            }
+        }
+        $fields[] = $Proj->table_pk;
+
+        $redcap_data = \REDCap::getData([
+            'project_id' => $source_pid,
+            'records' => $record_ids,
+            'fields' => array_values(array_unique($fields)),
+        ]);
+
+        $result = [];
+        foreach ($record_ids as $record_id) {
+            $repeat_instances = $redcap_data[$record_id]['repeat_instances'] ?? [];
+            foreach ($repeating as $event_id => $forms) {
+                foreach ($forms as $form => $custom_label) {
+                    $instances = $repeat_instances[$event_id][$form] ?? [];
+                    ksort($instances, SORT_NUMERIC);
+                    foreach ($instances as $instance => $instance_data) {
+                        $result[$record_id][] = [
+                            'event_id' => (string) $event_id,
+                            'form' => (string) $form,
+                            'instance' => (string) $instance,
+                            'label' => $this->buildInstanceLabel($Proj, $form, $instance, $custom_label, (array) $instance_data),
+                        ];
                     }
                 }
             }
-        );
+        }
 
-        return $target_person_data;
+        return $result;
+    }
+
+    /**
+     * Fill [field] tokens in a repeating instrument's custom label with the
+     * instance's raw values. Piping:: is deliberately avoided since its
+     * signature varies across supported REDCap versions. Falls back to
+     * "<Form label> #<instance>" when there is no usable custom label.
+     */
+    private function buildInstanceLabel($Proj, $form, $instance, $custom_label, $instance_data)
+    {
+        $label = trim(preg_replace_callback(
+            '/\[([a-z][a-z0-9_]*)\]/',
+            function ($m) use ($instance_data) {
+                $value = $instance_data[$m[1]] ?? '';
+                return is_scalar($value) ? (string) $value : '';
+            },
+            $custom_label
+        ));
+        $form_label = strip_tags($Proj->forms[$form]['menu'] ?? $form);
+        return "$form_label #$instance" . ($label !== '' ? ": $label" : '');
     }
 
     // Copied nearly exactly from the DataQuality class because it's a private function
@@ -220,56 +335,27 @@ class SAPDAP extends AbstractExternalModule
         echo '<script>SAPDAP = ' . json_encode($settings) . ';</script>';
     }
 
-    function digNestedData($subject_data_array, $key)
-    {
-        $value = null;
-        if (is_array($subject_data_array)) {
-            if (array_key_exists($key, $subject_data_array)) {
-                $value = $subject_data_array[$key];
-            } else {
-                // Search nested arrays recursively
-                array_walk_recursive(
-                    $subject_data_array,
-                    function ($v, $k) use ($key, &$value) {
-                        if ("$key" == "$k") {
-                            $value = $v;
-                        }
-                    }
-                );
-            }
-        }
-        // If it's an object, use property_exists
-        else if (is_object($subject_data_array)) {
-            if (property_exists($subject_data_array, $key)) {
-                $value = $subject_data_array->{$key};
-            } else {
-                // Search nested objects recursively
-                $array_data = (array)$subject_data_array;
-                array_walk_recursive(
-                    $array_data,
-                    function ($v, $k) use ($key, &$value) {
-                        if ("$key" == "$k") {
-                            $value = $v;
-                        }
-                    }
-                );
-            }
-        }
-
-        return $value;
-    }
-
     function fetchMappings($instrument)
     {
-        $target_forms = $this->getProjectSetting('show_on_form');
-        $instrument_index = array_search($instrument, $target_forms);
-        if ($instrument_index === false) {
-            return [];
-        }
-        $mapping_json = $this->getProjectSetting('mapping')[$instrument_index] ?? null;
+        $mapping_json = $this->fetchFormSetting($instrument, 'mapping');
         if ($mapping_json === null) {
             return [];
         }
         return json_decode($mapping_json, true) ?? [];
+    }
+
+    /**
+     * Return one sub-setting of the "Enabled Forms" entry for $instrument.
+     * The sub-settings are stored as index-aligned arrays, so find the
+     * instrument's position in show_on_form and read $key at that index.
+     */
+    function fetchFormSetting($instrument, $key)
+    {
+        $target_forms = (array) $this->getProjectSetting('show_on_form');
+        $instrument_index = array_search($instrument, $target_forms);
+        if ($instrument_index === false) {
+            return null;
+        }
+        return $this->getProjectSetting($key)[$instrument_index] ?? null;
     }
 }
