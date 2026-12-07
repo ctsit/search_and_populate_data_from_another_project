@@ -1,4 +1,4 @@
-# search_and_populate_data_from_another_project Unreleased
+# search_and_populate_data_from_another_project 0.10.0 (released 2026-12-07)
 - List one search result per repeating instance and copy only the selected instance's data (@pbchase, #46)
 - Clear target fields when the source value is blank (@pbchase, #46)
 - Fix crash when mapped fields live only on a repeating instrument (@pbchase, #46)
